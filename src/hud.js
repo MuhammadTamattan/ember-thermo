@@ -1,4 +1,5 @@
 import { CANVAS_WIDTH, COLORS, HUD_HEIGHT, THERMOPILE_CONFIG } from './config.js';
+import { TOTAL_LEVELS } from './levels.js';
 
 function drawBar(ctx, x, y, w, h, ratio, fillColor, bgColor = '#251e20') {
   ctx.fillStyle = bgColor;
@@ -27,7 +28,7 @@ export function renderHud(ctx, state) {
   ctx.fillStyle = '#ffd166';
   ctx.font = 'bold 13px monospace';
   ctx.textAlign = 'left';
-  ctx.fillText(`LVL ${state.levelNumber}/2`, 16, 18);
+  ctx.fillText(`LVL ${state.levelNumber}/${TOTAL_LEVELS}`, 16, 18);
   ctx.fillStyle = COLORS.textMuted;
   ctx.font = '11px monospace';
   ctx.fillText(`${state.elapsed.toFixed(1)}s`, 16, 38);
@@ -82,15 +83,18 @@ export function renderHud(ctx, state) {
   const poweredDoors = state.doors.filter((d) => d.unlocked).length;
   const totalDoors = state.doors.length;
   ctx.fillStyle = poweredDoors === totalDoors ? '#7cf2a2' : COLORS.textMain;
-  ctx.fillText(`AUX DOORS: ${poweredDoors}/${totalDoors}`, 600, 16);
+  ctx.fillText(`AUX DOORS: ${poweredDoors}/${totalDoors}`, 596, 16);
+  const doorSlotWidth = 152;
+  const doorGap = 6;
+  const doorBarW = Math.floor((doorSlotWidth - doorGap * (totalDoors - 1)) / totalDoors);
   for (let i = 0; i < totalDoors; i++) {
     const d = state.doors[i];
     const ratio = Math.min(1, d.power / d.requiredPower);
     drawBar(
       ctx,
-      600 + i * 74,
+      596 + i * (doorBarW + doorGap),
       27,
-      66,
+      doorBarW,
       14,
       ratio,
       d.unlocked ? '#48c774' : '#c8733b'

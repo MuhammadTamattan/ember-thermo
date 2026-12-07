@@ -406,7 +406,568 @@ const LEVEL_DEFINITIONS = {
       },
     ],
   },
+  3: {
+    number: 3,
+    title: 'Room III: Crossflow Anvil Foundry',
+    subtitle: 'Balance twin bellows & X-bridged thermopile nodes to unlock 3 auxiliary doors',
+    startBanner: 'Level 3: Crossflow Foundry — Power 3 Auxiliary Doors across X-bridged nodes!',
+    playerStart: { x: 480, y: 128 },
+    walls: [
+      { id: 'W1', x: 295, y: 246, w: 72, h: 46, label: 'Anvil NW' },
+      { id: 'W2', x: 593, y: 246, w: 72, h: 46, label: 'Anvil NE' },
+      { id: 'W3', x: 295, y: 364, w: 72, h: 46, label: 'Anvil SW' },
+      { id: 'W4', x: 593, y: 364, w: 72, h: 46, label: 'Anvil SE' },
+    ],
+    embers: [
+      {
+        id: 'E1',
+        label: 'NW Cinder Hearth',
+        x: 135,
+        y: 158,
+        radius: 24,
+        initialHeat: 100,
+        maxHeat: 100,
+        coolRate: 1.02,
+      },
+      {
+        id: 'E2',
+        label: 'NE Cinder Hearth',
+        x: 825,
+        y: 158,
+        radius: 24,
+        initialHeat: 100,
+        maxHeat: 100,
+        coolRate: 1.02,
+      },
+      {
+        id: 'E3',
+        label: 'South Hearth',
+        x: 480,
+        y: 520,
+        radius: 24,
+        initialHeat: 100,
+        maxHeat: 100,
+        coolRate: 1.08,
+      },
+    ],
+    bellows: [
+      {
+        id: 'B1',
+        label: 'West Bellows',
+        x: 145,
+        y: 328,
+        radius: 22,
+        targetEmberIds: ['E1', 'E3'],
+      },
+      {
+        id: 'B2',
+        label: 'East Bellows',
+        x: 795,
+        y: 480,
+        radius: 22,
+        targetEmberIds: ['E2', 'E3'],
+      },
+    ],
+    nodes: [
+      {
+        id: 'N1',
+        label: 'NW Anode',
+        kind: 'hot',
+        x: 212,
+        y: 184,
+        radius: 22,
+        hearthId: 'E1',
+        pairedNodeId: 'N4',
+        initialTemp: 98,
+        baseTemp: 98,
+        adjacentConveyorIds: ['C1', 'C3'],
+      },
+      {
+        id: 'N2',
+        label: 'NE Anode',
+        kind: 'hot',
+        x: 748,
+        y: 184,
+        radius: 22,
+        hearthId: 'E2',
+        pairedNodeId: 'N3',
+        initialTemp: 98,
+        baseTemp: 98,
+        adjacentConveyorIds: ['C1', 'C4'],
+      },
+      {
+        id: 'N3',
+        label: 'SW Cathode',
+        kind: 'cold',
+        x: 212,
+        y: 470,
+        radius: 22,
+        hearthId: null,
+        pairedNodeId: 'N2',
+        initialTemp: 15,
+        baseTemp: 15,
+        adjacentConveyorIds: ['C2', 'C3'],
+      },
+      {
+        id: 'N4',
+        label: 'SE Cathode',
+        kind: 'cold',
+        x: 748,
+        y: 470,
+        radius: 22,
+        hearthId: null,
+        pairedNodeId: 'N1',
+        initialTemp: 15,
+        baseTemp: 15,
+        adjacentConveyorIds: ['C2', 'C4'],
+      },
+    ],
+    conveyors: [
+      {
+        id: 'C1',
+        x: 270,
+        y: 162,
+        w: 420,
+        h: 44,
+        axis: 'x',
+        initialDir: 1,
+        speed: 140,
+      },
+      {
+        id: 'C2',
+        x: 270,
+        y: 448,
+        w: 420,
+        h: 44,
+        axis: 'x',
+        initialDir: -1,
+        speed: 140,
+      },
+      {
+        id: 'C3',
+        x: 190,
+        y: 226,
+        w: 44,
+        h: 202,
+        axis: 'y',
+        initialDir: 1,
+        speed: 140,
+      },
+      {
+        id: 'C4',
+        x: 726,
+        y: 226,
+        w: 44,
+        h: 202,
+        axis: 'y',
+        initialDir: -1,
+        speed: 140,
+      },
+    ],
+    doors: [
+      {
+        id: 'D1',
+        label: 'NW Aux Gate',
+        x: 84,
+        y: 252,
+        radius: 24,
+        requiredPower: 75,
+        isExit: false,
+      },
+      {
+        id: 'D2',
+        label: 'SW Aux Gate',
+        x: 84,
+        y: 410,
+        radius: 24,
+        requiredPower: 75,
+        isExit: false,
+      },
+      {
+        id: 'D3',
+        label: 'East Exit Door',
+        x: 868,
+        y: 328,
+        radius: 26,
+        requiredPower: 105,
+        isExit: true,
+      },
+    ],
+    draftEmitters: [
+      {
+        id: 'EM1',
+        x: 390,
+        y: 102,
+        vx: 0,
+        vy: 185,
+        period: 3.8,
+        telegraphDuration: 1.05,
+        initialDelay: 1.5,
+        gustLife: 2.5,
+      },
+      {
+        id: 'EM2',
+        x: 570,
+        y: 102,
+        vx: 0,
+        vy: 185,
+        period: 4.1,
+        telegraphDuration: 1.05,
+        initialDelay: 3.1,
+        gustLife: 2.5,
+      },
+      {
+        id: 'EM3',
+        x: 480,
+        y: 554,
+        vx: 0,
+        vy: -190,
+        period: 4.4,
+        telegraphDuration: 1.05,
+        initialDelay: 2.3,
+        gustLife: 2.4,
+      },
+      {
+        id: 'EM4',
+        x: 912,
+        y: 228,
+        vx: -200,
+        vy: 0,
+        period: 4.9,
+        telegraphDuration: 1.1,
+        initialDelay: 2.8,
+        gustLife: 4.2,
+      },
+    ],
+    initialDrafts: [
+      {
+        id: 'DR1',
+        kind: 'eddy',
+        x: 425,
+        y: 240,
+        vx: 0,
+        vy: 122,
+        radius: 21,
+        minY: 215,
+        maxY: 435,
+        life: Infinity,
+      },
+      {
+        id: 'DR2',
+        kind: 'eddy',
+        x: 535,
+        y: 415,
+        vx: 0,
+        vy: -124,
+        radius: 21,
+        minY: 215,
+        maxY: 435,
+        life: Infinity,
+      },
+    ],
+  },
+  4: {
+    number: 4,
+    title: 'Room IV: Master Hearth Abyssal Bellows',
+    subtitle: 'Survive the 6-node furnace ring, 5 reversing belts, and heavy charcoal drafts',
+    startBanner: 'Level 4: Finale — 6-Node Ring, 3 Auxiliary Doors & Heavy Charcoal Drafts!',
+    playerStart: { x: 480, y: 328 },
+    walls: [
+      { id: 'W1', x: 330, y: 234, w: 44, h: 44, label: 'Crucible NW' },
+      { id: 'W2', x: 586, y: 234, w: 44, h: 44, label: 'Crucible NE' },
+      { id: 'W3', x: 330, y: 378, w: 44, h: 44, label: 'Crucible SW' },
+      { id: 'W4', x: 586, y: 378, w: 44, h: 44, label: 'Crucible SE' },
+    ],
+    embers: [
+      {
+        id: 'E1',
+        label: 'NW Cinder Hearth',
+        x: 132,
+        y: 150,
+        radius: 24,
+        initialHeat: 100,
+        maxHeat: 100,
+        coolRate: 1.12,
+      },
+      {
+        id: 'E2',
+        label: 'NE Cinder Hearth',
+        x: 828,
+        y: 150,
+        radius: 24,
+        initialHeat: 100,
+        maxHeat: 100,
+        coolRate: 1.12,
+      },
+      {
+        id: 'E3',
+        label: 'South Crucible Hearth',
+        x: 480,
+        y: 528,
+        radius: 24,
+        initialHeat: 100,
+        maxHeat: 100,
+        coolRate: 1.15,
+      },
+    ],
+    bellows: [
+      {
+        id: 'B1',
+        label: 'Master Bellows',
+        x: 480,
+        y: 328,
+        radius: 24,
+        targetEmberIds: ['E1', 'E2', 'E3'],
+      },
+    ],
+    nodes: [
+      {
+        id: 'N1',
+        label: 'NW Anode',
+        kind: 'hot',
+        x: 208,
+        y: 174,
+        radius: 21,
+        hearthId: 'E1',
+        pairedNodeId: 'N2',
+        initialTemp: 98,
+        baseTemp: 98,
+        adjacentConveyorIds: ['C1', 'C5'],
+      },
+      {
+        id: 'N2',
+        label: 'North Cathode',
+        kind: 'cold',
+        x: 480,
+        y: 212,
+        radius: 21,
+        hearthId: null,
+        pairedNodeId: 'N1',
+        initialTemp: 14,
+        baseTemp: 14,
+        adjacentConveyorIds: ['C1', 'C2'],
+      },
+      {
+        id: 'N3',
+        label: 'NE Anode',
+        kind: 'hot',
+        x: 752,
+        y: 174,
+        radius: 21,
+        hearthId: 'E2',
+        pairedNodeId: 'N4',
+        initialTemp: 98,
+        baseTemp: 98,
+        adjacentConveyorIds: ['C2', 'C3'],
+      },
+      {
+        id: 'N4',
+        label: 'SE Cathode',
+        kind: 'cold',
+        x: 752,
+        y: 480,
+        radius: 21,
+        hearthId: null,
+        pairedNodeId: 'N3',
+        initialTemp: 14,
+        baseTemp: 14,
+        adjacentConveyorIds: ['C3', 'C4'],
+      },
+      {
+        id: 'N5',
+        label: 'South Anode',
+        kind: 'hot',
+        x: 480,
+        y: 426,
+        radius: 21,
+        hearthId: 'E3',
+        pairedNodeId: 'N6',
+        initialTemp: 98,
+        baseTemp: 98,
+        adjacentConveyorIds: ['C4', 'C3'],
+      },
+      {
+        id: 'N6',
+        label: 'SW Cathode',
+        kind: 'cold',
+        x: 208,
+        y: 480,
+        radius: 21,
+        hearthId: null,
+        pairedNodeId: 'N5',
+        initialTemp: 14,
+        baseTemp: 14,
+        adjacentConveyorIds: ['C4', 'C5'],
+      },
+    ],
+    conveyors: [
+      {
+        id: 'C1',
+        x: 255,
+        y: 150,
+        w: 185,
+        h: 42,
+        axis: 'x',
+        initialDir: 1,
+        speed: 150,
+      },
+      {
+        id: 'C2',
+        x: 520,
+        y: 150,
+        w: 185,
+        h: 42,
+        axis: 'x',
+        initialDir: 1,
+        speed: 150,
+      },
+      {
+        id: 'C3',
+        x: 730,
+        y: 218,
+        w: 44,
+        h: 220,
+        axis: 'y',
+        initialDir: 1,
+        speed: 150,
+      },
+      {
+        id: 'C4',
+        x: 255,
+        y: 460,
+        w: 450,
+        h: 42,
+        axis: 'x',
+        initialDir: -1,
+        speed: 150,
+      },
+      {
+        id: 'C5',
+        x: 186,
+        y: 218,
+        w: 44,
+        h: 220,
+        axis: 'y',
+        initialDir: -1,
+        speed: 150,
+      },
+    ],
+    doors: [
+      {
+        id: 'D1',
+        label: 'North Aux Gate',
+        x: 480,
+        y: 120,
+        radius: 24,
+        requiredPower: 90,
+        isExit: false,
+      },
+      {
+        id: 'D2',
+        label: 'West Aux Gate',
+        x: 96,
+        y: 328,
+        radius: 24,
+        requiredPower: 90,
+        isExit: false,
+      },
+      {
+        id: 'D3',
+        label: 'Master Exit Door',
+        x: 864,
+        y: 328,
+        radius: 26,
+        requiredPower: 130,
+        isExit: true,
+      },
+    ],
+    draftEmitters: [
+      {
+        id: 'EM1',
+        x: 345,
+        y: 102,
+        vx: 0,
+        vy: 195,
+        period: 3.5,
+        telegraphDuration: 1.0,
+        initialDelay: 1.3,
+        gustLife: 2.35,
+      },
+      {
+        id: 'EM2',
+        x: 615,
+        y: 102,
+        vx: 0,
+        vy: 195,
+        period: 3.7,
+        telegraphDuration: 1.0,
+        initialDelay: 2.7,
+        gustLife: 2.35,
+      },
+      {
+        id: 'EM3',
+        x: 48,
+        y: 245,
+        vx: 205,
+        vy: 0,
+        period: 4.3,
+        telegraphDuration: 1.05,
+        initialDelay: 2.0,
+        gustLife: 4.1,
+      },
+      {
+        id: 'EM4',
+        x: 912,
+        y: 412,
+        vx: -205,
+        vy: 0,
+        period: 4.6,
+        telegraphDuration: 1.05,
+        initialDelay: 3.2,
+        gustLife: 4.1,
+      },
+    ],
+    initialDrafts: [
+      {
+        id: 'DR1',
+        kind: 'eddy',
+        x: 310,
+        y: 171,
+        vx: 130,
+        vy: 0,
+        radius: 21,
+        minX: 265,
+        maxX: 695,
+        life: Infinity,
+      },
+      {
+        id: 'DR2',
+        kind: 'eddy',
+        x: 650,
+        y: 481,
+        vx: -135,
+        vy: 0,
+        radius: 21,
+        minX: 265,
+        maxX: 695,
+        life: Infinity,
+      },
+      {
+        id: 'DR3',
+        kind: 'eddy',
+        x: 392,
+        y: 255,
+        vx: 0,
+        vy: 128,
+        radius: 20,
+        minY: 225,
+        maxY: 430,
+        life: Infinity,
+      },
+    ],
+  },
 };
+const TOTAL_LEVELS = Object.keys(LEVEL_DEFINITIONS).length;
 function getLevelDefinition(levelNumber) {
   return LEVEL_DEFINITIONS[levelNumber] || LEVEL_DEFINITIONS[1];
 }
@@ -1091,7 +1652,7 @@ function stepDoors(state, dt) {
       areAllDoorsUnlocked(state) &&
       d <= door.radius + player.radius + 6
     ) {
-      state.screen = state.levelNumber === 1 ? 'level_win' : 'game_win';
+      state.screen = state.levelNumber < TOTAL_LEVELS ? 'level_win' : 'game_win';
       state.soundEvents.push('win');
       return;
     }
@@ -1334,6 +1895,10 @@ class InputController {
           this.onShortcut('level1');
         } else if (code === 'Digit2' && this.onShortcut) {
           this.onShortcut('level2');
+        } else if (code === 'Digit3' && this.onShortcut) {
+          this.onShortcut('level3');
+        } else if (code === 'Digit4' && this.onShortcut) {
+          this.onShortcut('level4');
         }
       }
 
@@ -2075,6 +2640,7 @@ function renderScene(ctx, state, input = null) {
 
 // --- src/hud.js ---
 
+
 function drawBar(ctx, x, y, w, h, ratio, fillColor, bgColor = '#251e20') {
   ctx.fillStyle = bgColor;
   ctx.fillRect(x, y, w, h);
@@ -2101,7 +2667,7 @@ function renderHud(ctx, state) {
   ctx.fillStyle = '#ffd166';
   ctx.font = 'bold 13px monospace';
   ctx.textAlign = 'left';
-  ctx.fillText(`LVL ${state.levelNumber}/2`, 16, 18);
+  ctx.fillText(`LVL ${state.levelNumber}/${TOTAL_LEVELS}`, 16, 18);
   ctx.fillStyle = COLORS.textMuted;
   ctx.font = '11px monospace';
   ctx.fillText(`${state.elapsed.toFixed(1)}s`, 16, 38);
@@ -2156,15 +2722,18 @@ function renderHud(ctx, state) {
   const poweredDoors = state.doors.filter((d) => d.unlocked).length;
   const totalDoors = state.doors.length;
   ctx.fillStyle = poweredDoors === totalDoors ? '#7cf2a2' : COLORS.textMain;
-  ctx.fillText(`AUX DOORS: ${poweredDoors}/${totalDoors}`, 600, 16);
+  ctx.fillText(`AUX DOORS: ${poweredDoors}/${totalDoors}`, 596, 16);
+  const doorSlotWidth = 152;
+  const doorGap = 6;
+  const doorBarW = Math.floor((doorSlotWidth - doorGap * (totalDoors - 1)) / totalDoors);
   for (let i = 0; i < totalDoors; i++) {
     const d = state.doors[i];
     const ratio = Math.min(1, d.power / d.requiredPower);
     drawBar(
       ctx,
-      600 + i * 74,
+      596 + i * (doorBarW + doorGap),
       27,
-      66,
+      doorBarW,
       14,
       ratio,
       d.unlocked ? '#48c774' : '#c8733b'
@@ -2214,6 +2783,7 @@ function renderHud(ctx, state) {
 
 
 
+
 const canvas = document.getElementById('game-canvas');
 const ctx = canvas.getContext('2d');
 
@@ -2227,6 +2797,8 @@ const btnSecondary = document.getElementById('btn-secondary');
 
 const btnLvl1 = document.getElementById('btn-lvl1');
 const btnLvl2 = document.getElementById('btn-lvl2');
+const btnLvl3 = document.getElementById('btn-lvl3');
+const btnLvl4 = document.getElementById('btn-lvl4');
 const btnRestart = document.getElementById('btn-restart');
 const btnMute = document.getElementById('btn-mute');
 
@@ -2253,32 +2825,32 @@ function syncOverlay() {
     overlayTitle.textContent = 'Ember Thermopile';
     overlayDesc.textContent =
       'Harvest heat gradients across cinder-hearth thermopiles to power auxiliary doors from cooling embers. Every 3rd activation reverses adjacent conveyor directions. Avoid dying charcoal drafts!';
-    addStatPill('Room I: 2-Node Thermopile (No Drafts)');
-    addStatPill('Room II: Multi-Node + Charcoal Drafts');
+    addStatPill('4 Blacksmith Bellows Rooms');
+    addStatPill('Room I: Draft-Free Intro · Rooms II–IV: Escalating Drafts');
     btnPrimary.textContent = 'Enter Room I [Enter]';
     btnSecondary.textContent = 'Jump to Room II';
   } else if (state.screen === 'level_win') {
-    overlayKicker.textContent = 'ROOM I CLEARED';
+    const nextLevel = Math.min(TOTAL_LEVELS, state.levelNumber + 1);
+    overlayKicker.textContent = `ROOM ${state.levelNumber} CLEARED`;
     overlayTitle.textContent = 'Auxiliary Doors Powered!';
-    overlayDesc.textContent =
-      'You mastered the twin-node thermopile and conveyor reversal. Room II introduces a 4-node circuit and active dying charcoal drafts.';
+    overlayDesc.textContent = `Room ${state.levelNumber} stabilized. Advance to Room ${nextLevel} of ${TOTAL_LEVELS} with tighter heat gradients and stronger charcoal drafts.`;
     addStatPill(`Time: ${state.elapsed.toFixed(1)}s`);
     addStatPill(`Activations: ${state.activationCount}`);
     addStatPill(`Reversals: ${state.reversalsTriggered}`);
     addStatPill(`Harvested: ${state.totalHarvested}⚡`);
-    btnPrimary.textContent = 'Enter Room II [Enter]';
-    btnSecondary.textContent = 'Replay Room I';
+    btnPrimary.textContent = `Enter Room ${nextLevel} [Enter]`;
+    btnSecondary.textContent = `Replay Room ${state.levelNumber}`;
   } else if (state.screen === 'game_win') {
     overlayKicker.textContent = 'FORGE MASTERED';
-    overlayTitle.textContent = 'All Bellows Rooms Powered!';
+    overlayTitle.textContent = `All ${TOTAL_LEVELS} Bellows Rooms Powered!`;
     overlayDesc.textContent =
-      'Both blacksmith bellows rooms are stabilized and all auxiliary doors are open despite the dying charcoal drafts.';
+      'Every blacksmith bellows room is stabilized and all auxiliary doors are open despite the dying charcoal drafts.';
     addStatPill(`Time: ${state.elapsed.toFixed(1)}s`);
     addStatPill(`Warmth Left: ${Math.round(state.player.warmth)}%`);
     addStatPill(`Reversals: ${state.reversalsTriggered}`);
     addStatPill(`Harvested: ${state.totalHarvested}⚡`);
     btnPrimary.textContent = 'Play Room I Again [Enter]';
-    btnSecondary.textContent = 'Replay Room II';
+    btnSecondary.textContent = `Replay Room ${TOTAL_LEVELS}`;
   } else if (state.screen === 'lose') {
     overlayKicker.textContent = `ROOM ${state.levelNumber} FAILED`;
     overlayTitle.textContent = 'The Forge Went Cold';
@@ -2322,9 +2894,13 @@ function handleShortcut(action) {
     startLevel(1, 'playing');
   } else if (action === 'level2') {
     startLevel(2, 'playing');
+  } else if (action === 'level3') {
+    startLevel(3, 'playing');
+  } else if (action === 'level4') {
+    startLevel(4, 'playing');
   } else if (action === 'confirm') {
     if (state.screen === 'title') startLevel(1, 'playing');
-    else if (state.screen === 'level_win') startLevel(2, 'playing');
+    else if (state.screen === 'level_win') startLevel(Math.min(TOTAL_LEVELS, state.levelNumber + 1), 'playing');
     else if (state.screen === 'game_win') startLevel(1, 'playing');
     else if (state.screen === 'lose') startLevel(state.levelNumber, 'playing');
   }
@@ -2339,13 +2915,15 @@ btnSecondary.addEventListener('click', () => {
     document.activeElement.blur();
   }
   if (state.screen === 'title') startLevel(2, 'playing');
-  else if (state.screen === 'level_win') startLevel(1, 'playing');
-  else if (state.screen === 'game_win') startLevel(2, 'playing');
+  else if (state.screen === 'level_win') startLevel(state.levelNumber, 'playing');
+  else if (state.screen === 'game_win') startLevel(TOTAL_LEVELS, 'playing');
   else startLevel(1, 'playing');
 });
 
 btnLvl1.addEventListener('click', () => handleShortcut('level1'));
 btnLvl2.addEventListener('click', () => handleShortcut('level2'));
+btnLvl3.addEventListener('click', () => handleShortcut('level3'));
+btnLvl4.addEventListener('click', () => handleShortcut('level4'));
 btnRestart.addEventListener('click', () => handleShortcut('restart'));
 btnMute.addEventListener('click', () => handleShortcut('mute'));
 

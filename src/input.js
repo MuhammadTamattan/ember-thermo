@@ -47,6 +47,10 @@ export class InputController {
           this.onShortcut('level1');
         } else if (code === 'Digit2' && this.onShortcut) {
           this.onShortcut('level2');
+        } else if (code === 'Digit3' && this.onShortcut) {
+          this.onShortcut('level3');
+        } else if (code === 'Digit4' && this.onShortcut) {
+          this.onShortcut('level4');
         }
       }
 

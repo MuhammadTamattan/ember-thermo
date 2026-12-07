@@ -24,12 +24,26 @@ test('Level 1 has 2-node thermopile and no active dying charcoal drafts', () => 
   assert.equal(state.drafts.length, 0);
 });
 
-test('Level 2 has multi-node thermopile and active dying charcoal drafts', () => {
-  const state = createGameState(2, 'playing');
-  assert.equal(state.nodes.length, 4);
-  assert.equal(state.doors.length, 2);
-  assert.ok(state.draftEmitters.length >= 2);
-  assert.ok(state.drafts.length >= 2);
+test('Levels 2, 3, and 4 have multi-node thermopiles and active dying charcoal drafts', () => {
+  const s2 = createGameState(2, 'playing');
+  assert.equal(s2.nodes.length, 4);
+  assert.equal(s2.doors.length, 2);
+  assert.ok(s2.draftEmitters.length >= 2);
+  assert.ok(s2.drafts.length >= 2);
+
+  const s3 = createGameState(3, 'playing');
+  assert.equal(s3.nodes.length, 4);
+  assert.equal(s3.bellows.length, 2);
+  assert.equal(s3.doors.length, 3);
+  assert.ok(s3.draftEmitters.length >= 3);
+  assert.ok(s3.drafts.length >= 2);
+
+  const s4 = createGameState(4, 'playing');
+  assert.equal(s4.nodes.length, 6);
+  assert.equal(s4.conveyors.length, 5);
+  assert.equal(s4.doors.length, 3);
+  assert.ok(s4.draftEmitters.length >= 4);
+  assert.ok(s4.drafts.length >= 3);
 });
 
 test('Cooling embers lose heat over time and bellows stoking restores heat', () => {
@@ -114,8 +128,8 @@ test('Dying charcoal draft collision damages Core Warmth and triggers lose at 0 
   assert.match(state.loseReason, /charcoal drafts/i);
 });
 
-test('Powering all auxiliary doors and entering Exit Door wins Level 1 and Level 2', () => {
-  for (const lvl of [1, 2]) {
+test('Powering all auxiliary doors and entering Exit Door wins Levels 1-3 and completes game on Level 4', () => {
+  for (const lvl of [1, 2, 3, 4]) {
     const state = createGameState(lvl, 'playing');
     for (const door of state.doors) {
       if (!door.isExit) {
@@ -133,7 +147,7 @@ test('Powering all auxiliary doors and entering Exit Door wins Level 1 and Level
       stepGame(state, NO_INPUT, 0.05);
     }
 
-    assert.equal(state.screen, lvl === 1 ? 'level_win' : 'game_win');
+    assert.equal(state.screen, lvl < 4 ? 'level_win' : 'game_win');
   }
 });
 
@@ -196,6 +210,8 @@ test('Standalone bundle enters Level 1 via both Enter Room I button click and En
     'btn-secondary',
     'btn-lvl1',
     'btn-lvl2',
+    'btn-lvl3',
+    'btn-lvl4',
     'btn-restart',
     'btn-mute',
   ]) {

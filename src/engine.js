@@ -1,4 +1,5 @@
 import { DOOR_CONFIG, DRAFT_CONFIG, PLAYFIELD, PLAYER_CONFIG } from './config.js';
+import { TOTAL_LEVELS } from './levels.js';
 import { clamp, dist, resolveCircleRect, stepPlayerMovement } from './physics.js';
 import {
   activateThermopileNode,
@@ -180,7 +181,7 @@ export function stepDoors(state, dt) {
       areAllDoorsUnlocked(state) &&
       d <= door.radius + player.radius + 6
     ) {
-      state.screen = state.levelNumber === 1 ? 'level_win' : 'game_win';
+      state.screen = state.levelNumber < TOTAL_LEVELS ? 'level_win' : 'game_win';
       state.soundEvents.push('win');
       return;
     }

@@ -2,6 +2,7 @@ import { ForgeAudio } from './audio.js';
 import { stepGame } from './engine.js';
 import { renderHud } from './hud.js';
 import { InputController } from './input.js';
+import { TOTAL_LEVELS } from './levels.js';
 import { renderScene } from './renderer.js';
 import { createGameState } from './state.js';
 
@@ -18,6 +19,8 @@ const btnSecondary = document.getElementById('btn-secondary');
 
 const btnLvl1 = document.getElementById('btn-lvl1');
 const btnLvl2 = document.getElementById('btn-lvl2');
+const btnLvl3 = document.getElementById('btn-lvl3');
+const btnLvl4 = document.getElementById('btn-lvl4');
 const btnRestart = document.getElementById('btn-restart');
 const btnMute = document.getElementById('btn-mute');
 
@@ -44,32 +47,32 @@ function syncOverlay() {
     overlayTitle.textContent = 'Ember Thermopile';
     overlayDesc.textContent =
       'Harvest heat gradients across cinder-hearth thermopiles to power auxiliary doors from cooling embers. Every 3rd activation reverses adjacent conveyor directions. Avoid dying charcoal drafts!';
-    addStatPill('Room I: 2-Node Thermopile (No Drafts)');
-    addStatPill('Room II: Multi-Node + Charcoal Drafts');
+    addStatPill('4 Blacksmith Bellows Rooms');
+    addStatPill('Room I: Draft-Free Intro · Rooms II–IV: Escalating Drafts');
     btnPrimary.textContent = 'Enter Room I [Enter]';
     btnSecondary.textContent = 'Jump to Room II';
   } else if (state.screen === 'level_win') {
-    overlayKicker.textContent = 'ROOM I CLEARED';
+    const nextLevel = Math.min(TOTAL_LEVELS, state.levelNumber + 1);
+    overlayKicker.textContent = `ROOM ${state.levelNumber} CLEARED`;
     overlayTitle.textContent = 'Auxiliary Doors Powered!';
-    overlayDesc.textContent =
-      'You mastered the twin-node thermopile and conveyor reversal. Room II introduces a 4-node circuit and active dying charcoal drafts.';
+    overlayDesc.textContent = `Room ${state.levelNumber} stabilized. Advance to Room ${nextLevel} of ${TOTAL_LEVELS} with tighter heat gradients and stronger charcoal drafts.`;
     addStatPill(`Time: ${state.elapsed.toFixed(1)}s`);
     addStatPill(`Activations: ${state.activationCount}`);
     addStatPill(`Reversals: ${state.reversalsTriggered}`);
     addStatPill(`Harvested: ${state.totalHarvested}⚡`);
-    btnPrimary.textContent = 'Enter Room II [Enter]';
-    btnSecondary.textContent = 'Replay Room I';
+    btnPrimary.textContent = `Enter Room ${nextLevel} [Enter]`;
+    btnSecondary.textContent = `Replay Room ${state.levelNumber}`;
   } else if (state.screen === 'game_win') {
     overlayKicker.textContent = 'FORGE MASTERED';
-    overlayTitle.textContent = 'All Bellows Rooms Powered!';
+    overlayTitle.textContent = `All ${TOTAL_LEVELS} Bellows Rooms Powered!`;
     overlayDesc.textContent =
-      'Both blacksmith bellows rooms are stabilized and all auxiliary doors are open despite the dying charcoal drafts.';
+      'Every blacksmith bellows room is stabilized and all auxiliary doors are open despite the dying charcoal drafts.';
     addStatPill(`Time: ${state.elapsed.toFixed(1)}s`);
     addStatPill(`Warmth Left: ${Math.round(state.player.warmth)}%`);
     addStatPill(`Reversals: ${state.reversalsTriggered}`);
     addStatPill(`Harvested: ${state.totalHarvested}⚡`);
     btnPrimary.textContent = 'Play Room I Again [Enter]';
-    btnSecondary.textContent = 'Replay Room II';
+    btnSecondary.textContent = `Replay Room ${TOTAL_LEVELS}`;
   } else if (state.screen === 'lose') {
     overlayKicker.textContent = `ROOM ${state.levelNumber} FAILED`;
     overlayTitle.textContent = 'The Forge Went Cold';
@@ -113,9 +116,13 @@ function handleShortcut(action) {
     startLevel(1, 'playing');
   } else if (action === 'level2') {
     startLevel(2, 'playing');
+  } else if (action === 'level3') {
+    startLevel(3, 'playing');
+  } else if (action === 'level4') {
+    startLevel(4, 'playing');
   } else if (action === 'confirm') {
     if (state.screen === 'title') startLevel(1, 'playing');
-    else if (state.screen === 'level_win') startLevel(2, 'playing');
+    else if (state.screen === 'level_win') startLevel(Math.min(TOTAL_LEVELS, state.levelNumber + 1), 'playing');
     else if (state.screen === 'game_win') startLevel(1, 'playing');
     else if (state.screen === 'lose') startLevel(state.levelNumber, 'playing');
   }
@@ -130,13 +137,15 @@ btnSecondary.addEventListener('click', () => {
     document.activeElement.blur();
   }
   if (state.screen === 'title') startLevel(2, 'playing');
-  else if (state.screen === 'level_win') startLevel(1, 'playing');
-  else if (state.screen === 'game_win') startLevel(2, 'playing');
+  else if (state.screen === 'level_win') startLevel(state.levelNumber, 'playing');
+  else if (state.screen === 'game_win') startLevel(TOTAL_LEVELS, 'playing');
   else startLevel(1, 'playing');
 });
 
 btnLvl1.addEventListener('click', () => handleShortcut('level1'));
 btnLvl2.addEventListener('click', () => handleShortcut('level2'));
+btnLvl3.addEventListener('click', () => handleShortcut('level3'));
+btnLvl4.addEventListener('click', () => handleShortcut('level4'));
 btnRestart.addEventListener('click', () => handleShortcut('restart'));
 btnMute.addEventListener('click', () => handleShortcut('mute'));
 
