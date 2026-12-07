@@ -101,6 +101,9 @@ function startLevel(levelNumber, screen = 'playing') {
 function handleShortcut(action) {
   audio.unlock();
   if (action === 'unlockAudio') return;
+  if (document.activeElement instanceof HTMLElement) {
+    document.activeElement.blur();
+  }
   if (action === 'mute') {
     const muted = audio.toggleMute();
     btnMute.textContent = muted ? 'Sound: OFF' : 'Sound: ON';
@@ -123,6 +126,9 @@ const input = new InputController(canvas, handleShortcut);
 btnPrimary.addEventListener('click', () => handleShortcut('confirm'));
 btnSecondary.addEventListener('click', () => {
   audio.unlock();
+  if (document.activeElement instanceof HTMLElement) {
+    document.activeElement.blur();
+  }
   if (state.screen === 'title') startLevel(2, 'playing');
   else if (state.screen === 'level_win') startLevel(1, 'playing');
   else if (state.screen === 'game_win') startLevel(2, 'playing');

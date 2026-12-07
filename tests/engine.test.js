@@ -1,5 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import vm from 'node:vm';
 
 import { DRAFT_CONFIG } from '../src/config.js';
 import { stepGame, tryActivateNode } from '../src/engine.js';
@@ -144,4 +146,107 @@ test('Embers cooling completely before doors are powered triggers lose state', (
   stepGame(state, NO_INPUT, 0.05);
   assert.equal(state.screen, 'lose');
   assert.match(state.loseReason, /cooled cold/i);
+});
+
+test('Standalone bundle enters Level 1 via both Enter Room I button click and Enter key', async () => {
+  const bundleCode = await fs.readFile(
+    new URL('../dist/ember-thermopile.js', import.meta.url),
+    'utf8'
+  );
+
+  const elements = new Map();
+  const makeEl = (id) => {
+    const listeners = {};
+    const classes = new Set();
+    return {
+      id,
+      textContent: '',
+      innerHTML: '',
+      children: [],
+      classList: {
+        add: (c) => classes.add(c),
+        remove: (c) => classes.delete(c),
+        contains: (c) => classes.has(c),
+      },
+      appendChild(child) {
+        this.children.push(child);
+      },
+      addEventListener(type, fn) {
+        listeners[type] = listeners[type] || [];
+        listeners[type].push(fn);
+      },
+      removeEventListener() {},
+      dispatch(type, evt = {}) {
+        for (const fn of listeners[type] || []) fn(evt);
+      },
+      getBoundingClientRect: () => ({ left: 0, top: 0, width: 960, height: 600 }),
+      getContext: () => new Proxy({}, { get: () => () => ({ addColorStop: () => {} }) }),
+      blur() {},
+    };
+  };
+
+  for (const id of [
+    'game-canvas',
+    'overlay',
+    'overlay-kicker',
+    'overlay-title',
+    'overlay-desc',
+    'overlay-stats',
+    'btn-primary',
+    'btn-secondary',
+    'btn-lvl1',
+    'btn-lvl2',
+    'btn-restart',
+    'btn-mute',
+  ]) {
+    elements.set(id, makeEl(id));
+  }
+
+  const windowListeners = {};
+  const sandbox = {
+    HTMLElement: class {},
+    performance: { now: () => 0 },
+    requestAnimationFrame: () => 0,
+    Math,
+    Set,
+    Map,
+    Infinity,
+    document: {
+      activeElement: null,
+      getElementById: (id) => elements.get(id),
+      createElement: () => makeEl('pill'),
+    },
+    window: {
+      addEventListener(type, fn) {
+        windowListeners[type] = windowListeners[type] || [];
+        windowListeners[type].push(fn);
+      },
+      removeEventListener() {},
+    },
+  };
+
+  vm.runInNewContext(bundleCode, sandbox);
+  assert.equal(sandbox.window.__EMBER_STATE__.screen, 'title');
+  assert.equal(elements.get('overlay').classList.contains('hidden'), false);
+
+  // Click "Enter Room I"
+  elements.get('btn-primary').dispatch('click');
+  assert.equal(sandbox.window.__EMBER_STATE__.screen, 'playing');
+  assert.equal(sandbox.window.__EMBER_STATE__.levelNumber, 1);
+  assert.equal(elements.get('overlay').classList.contains('hidden'), true);
+
+  // Reset to title and press Enter key
+  sandbox.window.__EMBER_STATE__.screen = 'title';
+  let prevented = false;
+  for (const fn of windowListeners.keydown || []) {
+    fn({
+      code: 'Enter',
+      repeat: false,
+      preventDefault() {
+        prevented = true;
+      },
+    });
+  }
+  assert.equal(prevented, true);
+  assert.equal(sandbox.window.__EMBER_STATE__.screen, 'playing');
 });

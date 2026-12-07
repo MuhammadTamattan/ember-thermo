@@ -25,6 +25,8 @@ export class InputController {
           'ArrowLeft',
           'ArrowRight',
           'Space',
+          'Enter',
+          'NumpadEnter',
         ].includes(code)
       ) {
         e.preventDefault();
@@ -39,7 +41,7 @@ export class InputController {
           this.onShortcut('restart');
         } else if (code === 'KeyM' && this.onShortcut) {
           this.onShortcut('mute');
-        } else if (code === 'Enter' && this.onShortcut) {
+        } else if ((code === 'Enter' || code === 'NumpadEnter') && this.onShortcut) {
           this.onShortcut('confirm');
         } else if (code === 'Digit1' && this.onShortcut) {
           this.onShortcut('level1');
