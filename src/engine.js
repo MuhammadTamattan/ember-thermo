@@ -1,5 +1,5 @@
-import { DOOR_CONFIG, PLAYER_CONFIG } from './config.js';
-import { dist, stepPlayerMovement } from './physics.js';
+import { DOOR_CONFIG, DRAFT_CONFIG, PLAYFIELD, PLAYER_CONFIG } from './config.js';
+import { clamp, dist, resolveCircleRect, stepPlayerMovement } from './physics.js';
 import {
   activateThermopileNode,
   pumpBellows,
@@ -191,6 +191,110 @@ export function stepDoors(state, dt) {
   }
 }
 
+export function stepDrafts(state, dt) {
+  for (const em of state.draftEmitters) {
+    em.timer -= dt;
+    em.telegraphing = em.timer <= em.telegraphDuration;
+    if (em.timer <= 0) {
+      em.timer = em.period;
+      em.telegraphing = false;
+      state.drafts.push({
+        id: `${em.id}_${Math.round(state.elapsed * 100)}`,
+        kind: 'gust',
+        x: em.x,
+        y: em.y,
+        vx: em.vx,
+        vy: em.vy,
+        radius: DRAFT_CONFIG.gustRadius,
+        life: em.gustLife,
+      });
+      spawnBurstParticles(state, em.x, em.y, '#7cc4d9', 6, 60);
+    }
+  }
+
+  const { player } = state;
+
+  for (let i = state.drafts.length - 1; i >= 0; i--) {
+    const dr = state.drafts[i];
+    dr.x += dr.vx * dt;
+    dr.y += dr.vy * dt;
+
+    if (dr.kind === 'eddy') {
+      if (dr.minX !== undefined && dr.x <= dr.minX) {
+        dr.x = dr.minX;
+        dr.vx = Math.abs(dr.vx);
+      } else if (dr.maxX !== undefined && dr.x >= dr.maxX) {
+        dr.x = dr.maxX;
+        dr.vx = -Math.abs(dr.vx);
+      }
+      if (dr.minY !== undefined && dr.y <= dr.minY) {
+        dr.y = dr.minY;
+        dr.vy = Math.abs(dr.vy);
+      } else if (dr.maxY !== undefined && dr.y >= dr.maxY) {
+        dr.y = dr.maxY;
+        dr.vy = -Math.abs(dr.vy);
+      }
+    } else {
+      dr.life -= dt;
+      const outOfBounds =
+        dr.x < PLAYFIELD.left - 36 ||
+        dr.x > PLAYFIELD.right + 36 ||
+        dr.y < PLAYFIELD.top - 36 ||
+        dr.y > PLAYFIELD.bottom + 36;
+      if (dr.life <= 0 || outOfBounds) {
+        state.drafts.splice(i, 1);
+        continue;
+      }
+    }
+
+    // Dying charcoal drafts chill nearby cooling embers
+    for (const ember of state.embers) {
+      if (dist(dr.x, dr.y, ember.x, ember.y) <= dr.radius + ember.radius + 10) {
+        ember.chillIntensity = DRAFT_CONFIG.emberChillMultiplier;
+      }
+    }
+
+    // Sprite collision with player (dash grants brief dodge invulnerability)
+    if (
+      player.invulnTimer <= 0 &&
+      player.dashTimer <= 0 &&
+      dist(player.x, player.y, dr.x, dr.y) < player.radius + dr.radius - 2
+    ) {
+      player.warmth = Math.max(0, player.warmth - DRAFT_CONFIG.warmthDamage);
+      player.invulnTimer = PLAYER_CONFIG.invulnDuration;
+
+      const dx = player.x - dr.x;
+      const dy = player.y - dr.y;
+      const d = Math.hypot(dx, dy) || 1;
+      player.x = clamp(
+        player.x + (dx / d) * 18,
+        PLAYFIELD.left + player.radius,
+        PLAYFIELD.right - player.radius
+      );
+      player.y = clamp(
+        player.y + (dy / d) * 18,
+        PLAYFIELD.top + player.radius,
+        PLAYFIELD.bottom - player.radius
+      );
+      for (const wall of state.walls) {
+        resolveCircleRect(player, wall);
+      }
+
+      state.screenShake = Math.max(state.screenShake, 9);
+      state.soundEvents.push('draftHit');
+      spawnBurstParticles(state, player.x, player.y, '#7cc4d9', 12, 115);
+      state.floatingTexts.push({
+        x: player.x,
+        y: player.y - 26,
+        text: `-${DRAFT_CONFIG.warmthDamage} WARMTH!`,
+        color: '#7cc4d9',
+        life: 1.0,
+        maxLife: 1.0,
+      });
+    }
+  }
+}
+
 export function checkLoseConditions(state) {
   if (state.screen !== 'playing') return;
 
@@ -262,6 +366,7 @@ export function stepGame(state, input, rawDt) {
   stepPlayerMovement(state, input, dt);
   stepEmbersAndNodes(state, dt);
   stepConveyors(state, dt);
+  stepDrafts(state, dt);
   stepDoors(state, dt);
 
   state.nearbyTarget = findNearestInteractable(state);
