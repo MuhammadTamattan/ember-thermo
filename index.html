@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>G1675: Ember Thermopile</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="shell">
+      <header class="topbar">
+        <div class="brand">
+          <span class="tag">G1675</span>
+          <h1>Ember Thermopile</h1>
+        </div>
+        <div class="toolbar">
+          <button id="btn-lvl1" class="btn" type="button" title="Jump to Level 1 (Key 1)">Level 1</button>
+          <button id="btn-lvl2" class="btn" type="button" title="Jump to Level 2 (Key 2)">Level 2</button>
+          <button id="btn-restart" class="btn btn-accent" type="button" title="Instant Restart (Key R)">Restart [R]</button>
+          <button id="btn-mute" class="btn" type="button" title="Toggle Audio (Key M)">Sound: ON</button>
+        </div>
+      </header>
+
+      <section class="stage-wrap">
+        <canvas id="game-canvas" width="960" height="600" aria-label="Ember Thermopile game canvas"></canvas>
+
+        <!-- Title / Win / Lose Overlays -->
+        <div id="overlay" class="overlay" role="dialog" aria-live="polite">
+          <div class="card">
+            <p id="overlay-kicker" class="kicker">CINDER-HEARTH ADVENTURE</p>
+            <h2 id="overlay-title">Ember Thermopile</h2>
+            <p id="overlay-desc" class="desc">
+              Harvest heat gradients across cinder-hearth thermopiles to power auxiliary doors from cooling embers. Every 3rd activation reverses adjacent conveyors. Avoid dying charcoal drafts!
+            </p>
+            <div id="overlay-stats" class="stats"></div>
+            <div class="actions">
+              <button id="btn-primary" class="btn btn-primary" type="button">Enter Room I</button>
+              <button id="btn-secondary" class="btn" type="button">Restart Level 1</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <footer class="controls-bar">
+        <span><strong>Move:</strong> WASD / Arrows / Click Floor</span>
+        <span><strong>Harvest / Stoke / Surge:</strong> E / Space / Click Object</span>
+        <span><strong>Dash:</strong> Shift / Q / Right-Click</span>
+        <span><strong>Instant Restart:</strong> R</span>
+      </footer>
+    </main>
+
+    <script type="module" src="src/main.js"></script>
+  </body>
+</html>
