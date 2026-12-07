@@ -1,4 +1,4 @@
-import { PLAYER_CONFIG } from './config.js';
+import { DOOR_CONFIG, PLAYER_CONFIG } from './config.js';
 import { dist, stepPlayerMovement } from './physics.js';
 import {
   activateThermopileNode,
@@ -118,7 +118,103 @@ export function handlePlayerInteract(state, explicitTarget = null) {
     }
     return res;
   }
+  if (target.type === 'door') {
+    return transferToDoor(state, target.entity, DOOR_CONFIG.burstTransfer);
+  }
   return null;
+}
+
+export function transferToDoor(state, door, maxAmount) {
+  if (door.unlocked || state.player.capacitor <= 0) return 0;
+  const needed = door.requiredPower - door.power;
+  const amount = Math.min(state.player.capacitor, needed, maxAmount);
+  if (amount <= 0) return 0;
+
+  state.player.capacitor -= amount;
+  door.power += amount;
+  door.pulseAnim = 0.7;
+
+  if (door.power >= door.requiredPower - 1e-4) {
+    door.power = door.requiredPower;
+    door.unlocked = true;
+    door.pulseAnim = 1;
+    state.soundEvents.push('doorOpen');
+    spawnBurstParticles(state, door.x, door.y, '#48c774', 18, 130);
+    state.floatingTexts.push({
+      x: door.x,
+      y: door.y - 30,
+      text: `${door.label.toUpperCase()} OPEN!`,
+      color: '#48c774',
+      life: 1.35,
+      maxLife: 1.35,
+    });
+    state.bannerMessage = areAllDoorsUnlocked(state)
+      ? 'All Auxiliary Doors POWERED! Enter the Exit Door!'
+      : `${door.label} powered! Power remaining auxiliary door.`;
+    state.bannerTimer = 2.8;
+  }
+  return amount;
+}
+
+export function areAllDoorsUnlocked(state) {
+  return state.doors.every((d) => d.unlocked);
+}
+
+export function stepDoors(state, dt) {
+  const { player } = state;
+  let transferredAny = false;
+
+  for (const door of state.doors) {
+    door.pulseAnim = Math.max(0, door.pulseAnim - dt * 2.2);
+    const d = dist(player.x, player.y, door.x, door.y);
+
+    if (!door.unlocked && d <= door.radius + player.radius + 16 && player.capacitor > 0) {
+      const moved = transferToDoor(state, door, DOOR_CONFIG.transferRate * dt);
+      if (moved > 0) transferredAny = true;
+    }
+
+    // Win check: all auxiliary doors powered and player reaches the Exit Door
+    if (
+      door.isExit &&
+      door.unlocked &&
+      areAllDoorsUnlocked(state) &&
+      d <= door.radius + player.radius + 6
+    ) {
+      state.screen = state.levelNumber === 1 ? 'level_win' : 'game_win';
+      state.soundEvents.push('win');
+      return;
+    }
+  }
+
+  if (transferredAny && Math.floor(state.elapsed * 10) !== Math.floor((state.elapsed - dt) * 10)) {
+    state.soundEvents.push('doorCharge');
+  }
+}
+
+export function checkLoseConditions(state) {
+  if (state.screen !== 'playing') return;
+
+  if (state.player.warmth <= 0) {
+    state.player.warmth = 0;
+    state.screen = 'lose';
+    state.loseReason = 'Core Warmth extinguished by dying charcoal drafts.';
+    state.soundEvents.push('lose');
+    return;
+  }
+
+  const remainingDoorNeed = state.doors.reduce(
+    (sum, d) => sum + Math.max(0, d.requiredPower - d.power),
+    0
+  );
+  const allEmbersDead =
+    state.embers.length > 0 && state.embers.every((e) => e.heat <= 0.5);
+
+  if (allEmbersDead && state.player.capacitor + 0.5 < remainingDoorNeed) {
+    state.screen = 'lose';
+    state.loseReason =
+      'All cinder embers cooled cold before the auxiliary doors were powered.';
+    state.soundEvents.push('lose');
+  }
 }
 
 export function stepConveyors(state, dt) {
@@ -166,13 +262,15 @@ export function stepGame(state, input, rawDt) {
   stepPlayerMovement(state, input, dt);
   stepEmbersAndNodes(state, dt);
   stepConveyors(state, dt);
+  stepDoors(state, dt);
 
   state.nearbyTarget = findNearestInteractable(state);
 
-  if (input.interactPressed) {
+  if (input.interactPressed && state.screen === 'playing') {
     handlePlayerInteract(state, input.clickedTarget || state.nearbyTarget);
   }
 
+  checkLoseConditions(state);
   stepVisualEffects(state, dt);
   return state;
 }
