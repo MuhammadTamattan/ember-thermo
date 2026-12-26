@@ -1,5 +1,5 @@
-import { SCORING_CONFIG, THERMOPILE_CONFIG } from './config.js';
-import { clamp } from './physics.js';
+import { AURA_CONFIG, SCORING_CONFIG, THERMOPILE_CONFIG } from './config.js';
+import { clamp, dist } from './physics.js';
 
 export function getNodeDeltaT(state, node) {
   const paired = state.nodes.find((n) => n.id === node.pairedNodeId);
@@ -43,6 +43,33 @@ export function stepEmbersAndNodes(state, dt) {
   if (state.comboTimer > 0) {
     state.comboTimer = Math.max(0, state.comboTimer - dt);
     if (state.comboTimer === 0) state.combo = 0;
+  }
+
+  applyHearthWarmthAura(state, dt);
+}
+
+/**
+ * Standing close to a hot cinder hearth slowly restores Core Warmth.
+ */
+export function applyHearthWarmthAura(state, dt) {
+  const { player, embers } = state;
+  let nearWarmHearth = false;
+  for (const ember of embers) {
+    if (
+      ember.heat >= AURA_CONFIG.hearthMinHeat &&
+      dist(player.x, player.y, ember.x, ember.y) <= AURA_CONFIG.hearthWarmRadius
+    ) {
+      nearWarmHearth = true;
+      break;
+    }
+  }
+  player.warmingAura = nearWarmHearth;
+  if (nearWarmHearth && player.warmth > 0 && player.warmth < player.maxWarmth) {
+    player.warmth = clamp(
+      player.warmth + AURA_CONFIG.warmthRegenPerSec * dt,
+      0,
+      player.maxWarmth
+    );
   }
 }
 
