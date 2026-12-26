@@ -51,6 +51,22 @@ export const DOOR_CONFIG = {
   burstTransfer: 45, // instant transfer on manual E/Click at door
 };
 
+export const SCORING_CONFIG = {
+  harvestMultiplier: 2,
+  highGradientThreshold: 65,
+  highGradientBonus: 60,
+  comboWindow: 6.5,
+  comboStepPoints: 35,
+  doorUnlockBonus: 250,
+  bellowsStokePoints: 40,
+};
+
+export const AURA_CONFIG = {
+  hearthWarmRadius: 72,
+  hearthMinHeat: 35,
+  warmthRegenPerSec: 4.5,
+};
+
 export const COLORS = {
   stoneDark: '#171416',
   stoneMid: '#241f22',
