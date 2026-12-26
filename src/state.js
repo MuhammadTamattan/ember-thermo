@@ -3,8 +3,8 @@ import { getLevelDefinition } from './levels.js';
 
 /**
  * Create a fresh, deterministic game state for a given screen and level index.
- * @param {number} levelNumber - 1 or 2
- * @param {'title'|'playing'|'level_win'|'game_win'|'lose'} screen
+ * @param {number} levelNumber - 1 to 4
+ * @param {'title'|'playing'|'paused'|'level_win'|'game_win'|'lose'} screen
  * @returns {object}
  */
 export function createGameState(levelNumber = 1, screen = 'playing') {
@@ -12,6 +12,7 @@ export function createGameState(levelNumber = 1, screen = 'playing') {
 
   return {
     screen,
+    paused: false,
     levelNumber: def.number,
     levelTitle: def.title,
     levelSubtitle: def.subtitle,
@@ -21,7 +22,16 @@ export function createGameState(levelNumber = 1, screen = 'playing') {
     totalHarvested: 0,
     reversalsTriggered: 0,
     lastDeltaT: 0,
+    peakDeltaT: 0,
     lastHarvestGain: 0,
+    score: 0,
+    combo: 0,
+    comboTimer: 0,
+    dashCount: 0,
+    stokesCount: 0,
+    draftHits: 0,
+    warningSoundCooldown: 0,
+    ambientSpawnTimer: 0,
     bannerMessage: def.startBanner,
     bannerTimer: 3.4,
     screenShake: 0,
@@ -42,9 +52,11 @@ export function createGameState(levelNumber = 1, screen = 'playing') {
       dashCooldown: 0,
       dashDirX: 1,
       dashDirY: 0,
+      dashTrail: [],
       invulnTimer: 0,
       walkPhase: 0,
       harvestFlash: 0,
+      warmingAura: false,
     },
 
     walls: def.walls.map((w) => ({ ...w })),
