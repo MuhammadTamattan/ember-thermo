@@ -1,4 +1,4 @@
-import { THERMOPILE_CONFIG } from './config.js';
+import { SCORING_CONFIG, THERMOPILE_CONFIG } from './config.js';
 import { clamp } from './physics.js';
 
 export function getNodeDeltaT(state, node) {
@@ -38,6 +38,11 @@ export function stepEmbersAndNodes(state, dt) {
   for (const b of state.bellows) {
     b.cooldownTimer = Math.max(0, b.cooldownTimer - dt);
     b.pumpAnim = Math.max(0, b.pumpAnim - dt * 2.2);
+  }
+
+  if (state.comboTimer > 0) {
+    state.comboTimer = Math.max(0, state.comboTimer - dt);
+    if (state.comboTimer === 0) state.combo = 0;
   }
 }
 
@@ -90,9 +95,20 @@ export function activateThermopileNode(state, node) {
   state.activationCount += 1;
   state.totalHarvested += gain;
   state.lastDeltaT = Math.round(deltaT);
+  state.peakDeltaT = Math.max(state.peakDeltaT, state.lastDeltaT);
   state.lastHarvestGain = gain;
+  state.combo = state.comboTimer > 0 ? state.combo + 1 : 1;
+  state.comboTimer = SCORING_CONFIG.comboWindow;
+  const highGradientBonus =
+    deltaT >= SCORING_CONFIG.highGradientThreshold
+      ? SCORING_CONFIG.highGradientBonus
+      : 0;
+  const comboBonus = Math.max(0, state.combo - 1) * SCORING_CONFIG.comboStepPoints;
+  const pointsEarned =
+    gain * SCORING_CONFIG.harvestMultiplier + highGradientBonus + comboBonus;
+  state.score += pointsEarned;
   state.player.harvestFlash = 0.35;
-  state.soundEvents.push('harvest');
+  state.soundEvents.push(state.combo >= 3 ? 'combo' : 'harvest');
 
   if (paired) {
     state.heatArcs.push({
@@ -154,6 +170,8 @@ export function pumpBellows(state, bellows) {
     0,
     state.player.maxWarmth
   );
+  state.stokesCount += 1;
+  state.score += SCORING_CONFIG.bellowsStokePoints;
 
   state.soundEvents.push('bellows');
   state.floatingTexts.push({
